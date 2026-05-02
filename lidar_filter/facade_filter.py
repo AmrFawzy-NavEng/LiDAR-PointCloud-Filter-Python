@@ -4,11 +4,11 @@ Building Facade Filter — Cascading 4-Gate LiDAR Point Cloud Pipeline
 Isolates building facade points from raw MMS/ALS/TLS point clouds
 using a sequence of physically motivated geometric filters.
 
-Gate pipeline (Brenner, 2016):
-  Gate 4 → Voxel Enumeration Persistence (removes ghost/dynamic objects)
-  Gate 1 → nDSM Height Band (isolates building-height structures)
-  Gate 2 → Normal Vector Verticality (retains near-vertical surfaces)
-  Gate 3 → Z-Spread Structural Persistence (confirms full-height facades)
+Gate pipeline:
+  Gate 1 -> Voxel Enumeration Persistence (removes ghost/dynamic objects)
+  Gate 2 -> nDSM Height Band (isolates building-height structures)
+  Gate 3 -> Normal Vector Verticality (retains near-vertical surfaces)
+  Gate 4 -> Z-Spread Structural Persistence (confirms full-height facades)
 """
 
 import numpy as np
@@ -49,8 +49,8 @@ class FacadeFilter:
         """
         self.stats_ = {'raw_count': len(points)}
 
-        # Gate 4: Voxel Enumeration Persistence
-        pts = self._gate4_voxel_persistence(points, verbose)
+        # Gate 1: Voxel Enumeration Persistence
+        pts = self._gate1_voxel_persistence(points, verbose)
 
         # Statistical Outlier Removal
         pts = self._sor(pts, verbose)
@@ -61,14 +61,14 @@ class FacadeFilter:
         else:
             pts = self._ground_removal_simple(pts, verbose)
 
-        # Gate 1: Height Band Filter
-        pts = self._gate1_height_filter(pts, verbose)
+        # Gate 2: Height Band Filter
+        pts = self._gate2_height_filter(pts, verbose)
 
-        # Gate 2: Normal Vector Verticality
-        pts = self._gate2_normal_verticality(pts, verbose)
+        # Gate 3: Normal Vector Verticality
+        pts = self._gate3_normal_verticality(pts, verbose)
 
-        # Gate 3: Z-Spread Structural Persistence
-        pts = self._gate3_z_spread(pts, verbose)
+        # Gate 4: Z-Spread Structural Persistence
+        pts = self._gate4_z_spread(pts, verbose)
 
         self.stats_['final_count'] = len(pts)
         if verbose:
@@ -78,12 +78,12 @@ class FacadeFilter:
         return pts
 
     # ------------------------------------------------------------------
-    # Gate 4: Voxel Enumeration Persistence
+    # Gate 1: Voxel Enumeration Persistence
     # ------------------------------------------------------------------
-    def _gate4_voxel_persistence(self, points, verbose):
+    def _gate1_voxel_persistence(self, points, verbose):
         """Remove transient/ghost objects by requiring minimum voxel occupancy."""
         if verbose:
-            print("[Gate 4] Voxel Enumeration Persistence...")
+            print("[Gate 1] Voxel Enumeration Persistence...")
 
         origin = points.min(axis=0)
         coords = np.floor((points - origin) / self.cfg.voxel_size).astype(np.int32)
@@ -102,7 +102,7 @@ class FacadeFilter:
         if verbose:
             print(f"  Ghost removal: {len(points):,} -> {len(persistent):,}")
             print(f"  Voxel downsample: {len(persistent):,} -> {len(result):,}")
-        self.stats_['after_gate4'] = len(result)
+        self.stats_['after_gate1'] = len(result)
         return result
 
     # ------------------------------------------------------------------
@@ -178,12 +178,12 @@ class FacadeFilter:
         return result
 
     # ------------------------------------------------------------------
-    # Gate 1: nDSM Height Band Filter
+    # Gate 2: nDSM Height Band Filter
     # ------------------------------------------------------------------
-    def _gate1_height_filter(self, points, verbose):
+    def _gate2_height_filter(self, points, verbose):
         """Keep only points within the building height band."""
         if verbose:
-            print(f"[Gate 1] Height filter ({self.cfg.height_min}m - "
+            print(f"[Gate 2] Height filter ({self.cfg.height_min}m - "
                   f"{self.cfg.height_max}m)...")
 
         mask = ((points[:, 2] > self.cfg.height_min) &
@@ -192,16 +192,16 @@ class FacadeFilter:
 
         if verbose:
             print(f"  {len(points):,} -> {len(result):,}")
-        self.stats_['after_gate1'] = len(result)
+        self.stats_['after_gate2'] = len(result)
         return result
 
     # ------------------------------------------------------------------
-    # Gate 2: Normal Vector Verticality
+    # Gate 3: Normal Vector Verticality
     # ------------------------------------------------------------------
-    def _gate2_normal_verticality(self, points, verbose):
+    def _gate3_normal_verticality(self, points, verbose):
         """Retain only near-vertical surfaces based on surface normals."""
         if verbose:
-            print(f"[Gate 2] Normal verticality (|nz| < "
+            print(f"[Gate 3] Normal verticality (|nz| < "
                   f"{self.cfg.normal_nz_threshold})...")
 
         pcd = o3d.geometry.PointCloud()
@@ -220,16 +220,16 @@ class FacadeFilter:
             pct = mask.mean() * 100
             print(f"  Vertical facades: {mask.sum():,} / {len(points):,} "
                   f"({pct:.1f}%)")
-        self.stats_['after_gate2'] = len(result)
+        self.stats_['after_gate3'] = len(result)
         return result
 
     # ------------------------------------------------------------------
-    # Gate 3: Z-Spread Structural Persistence
+    # Gate 4: Z-Spread Structural Persistence
     # ------------------------------------------------------------------
-    def _gate3_z_spread(self, points, verbose):
+    def _gate4_z_spread(self, points, verbose):
         """Keep grid columns with sufficient vertical extent (full facades)."""
         if verbose:
-            print(f"[Gate 3] Z-spread persistence (>= "
+            print(f"[Gate 4] Z-spread persistence (>= "
                   f"{self.cfg.z_spread_threshold}m)...")
 
         origin = points[:, :2].min(axis=0)
@@ -252,5 +252,5 @@ class FacadeFilter:
 
         if verbose:
             print(f"  {len(points):,} -> {len(result):,}")
-        self.stats_['after_gate3'] = len(result)
+        self.stats_['after_gate4'] = len(result)
         return result

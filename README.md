@@ -13,7 +13,7 @@ The pipeline applies four physically motivated geometric gates in sequence, prog
 ```
 Raw Point Cloud
        |
-  [Gate 4] Voxel Enumeration Persistence
+  [Gate 1] Voxel Enumeration Persistence
        |     Remove ghost/dynamic objects (voxels with < k points)
        |
   [SOR] Statistical Outlier Removal
@@ -22,13 +22,13 @@ Raw Point Cloud
   [CSF] Cloth Simulation Filter
        |     Separate ground from non-ground, normalize to nDSM
        |
-  [Gate 1] Height Band Filter
+  [Gate 2] Height Band Filter
        |     Keep only building-height structures (2m < h < 30m)
        |
-  [Gate 2] Normal Vector Verticality
+  [Gate 3] Normal Vector Verticality
        |     Retain near-vertical surfaces (|n_z| < threshold)
        |
-  [Gate 3] Z-Spread Structural Persistence
+  [Gate 4] Z-Spread Structural Persistence
        |     Confirm full-height facades (vertical extent > threshold)
        v
   Facade Points
@@ -38,10 +38,10 @@ Raw Point Cloud
 
 | Gate | Filter | Principle | Key Parameter |
 |------|--------|-----------|---------------|
-| **4** | Voxel Enumeration | Points in sparsely occupied voxels are transient objects | `voxel_min_count` |
-| **1** | nDSM Height Band | Buildings occupy a known height range above ground | `height_min`, `height_max` |
-| **2** | Normal Verticality | Facades have near-vertical surface normals ($\|n_z\| \approx 0$) | `normal_nz_threshold` |
-| **3** | Z-Spread | True facades span multiple meters vertically per grid column | `z_spread_threshold` |
+| **1** | Voxel Enumeration | Points in sparsely occupied voxels are transient objects | `voxel_min_count` |
+| **2** | nDSM Height Band | Buildings occupy a known height range above ground | `height_min`, `height_max` |
+| **3** | Normal Verticality | Facades have near-vertical surface normals ($\|n_z\| \approx 0$) | `normal_nz_threshold` |
+| **4** | Z-Spread | True facades span multiple meters vertically per grid column | `z_spread_threshold` |
 
 ## Installation
 
