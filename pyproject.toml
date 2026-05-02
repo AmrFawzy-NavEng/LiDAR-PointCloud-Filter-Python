@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lidar-pointcloud-filter"
+version = "0.1.0"
+description = "Cascading 4-gate LiDAR point cloud filter for building facade extraction."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [{name = "Amr Fawzy"}]
+keywords = ["lidar", "point-cloud", "facade", "filtering", "open3d", "building-extraction", "urban"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Topic :: Scientific/Engineering",
+]
+dependencies = [
+    "numpy>=1.22",
+    "open3d>=0.18",
+    "matplotlib>=3.5",
+]
+
+[project.urls]
+Repository = "https://github.com/AmrFawzy-NavEng/LiDAR-PointCloud-Filter-Python"
